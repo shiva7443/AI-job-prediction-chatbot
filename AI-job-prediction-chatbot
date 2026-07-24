@@ -1,0 +1,47 @@
+import os
+import pandas as pd
+import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+jobs = pd.DataFrame({
+    "Job Title": [
+        "Data Scientist",
+        "Machine Learning Engineer",
+        "Web Developer",
+        "Software Engineer",
+        "Python Developer",
+        "AI Engineer",
+        "Data Analyst"
+    ],
+    "Skills": [
+        "python machine learning statistics pandas numpy",
+        "python tensorflow pytorch deep learning",
+        "html css javascript react",
+        "java python sql git",
+        "python django flask sql",
+        "python llm nlp deep learning",
+        "excel sql python power bi"
+    ]
+})
+
+vectorizer = TfidfVectorizer()
+job_vectors = vectorizer.fit_transform(jobs["Skills"])
+
+print("=== AI Job Recommendation Chatbot ===")
+
+user_skills = input("Enter your skills: ")
+
+user_vector = vectorizer.transform([user_skills])
+similarity = cosine_similarity(user_vector, job_vectors)
+
+jobs["Score"] = similarity.flatten()
+
+recommendations = jobs.sort_values(by="Score", ascending=False)
+
+print("\nTop Job Recommendations:\n")
+
+for index, row in recommendations.head(5).iterrows():
+    print(f"Job Title: {row['Job Title']}")
+    print(f"Match Score: {row['Score']:.2f}")
+    print("-" * 30)
